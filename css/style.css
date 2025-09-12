@@ -1,0 +1,320 @@
+/* Custom Styles for Puzzle Maker */
+
+/* Animazioni personalizzate */
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* Upload Area Styles */
+.upload-area {
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-area::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, 
+        transparent 30%, 
+        rgba(147, 51, 234, 0.1) 50%, 
+        transparent 70%);
+    animation: float 6s ease-in-out infinite;
+}
+
+.upload-area:hover {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Custom Range Slider Styles */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    width: 100%;
+}
+
+/* Track styles */
+input[type="range"]::-webkit-slider-track {
+    background: linear-gradient(to right, #e5e7eb, #d1d5db);
+    border: 2px solid #9ca3af;
+    border-radius: 0.75rem;
+    height: 1rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+input[type="range"]::-moz-range-track {
+    background: linear-gradient(to right, #e5e7eb, #d1d5db);
+    border: 2px solid #9ca3af;
+    border-radius: 0.75rem;
+    height: 1rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Thumb styles */
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    height: 2.5rem;
+    width: 2.5rem;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+input[type="range"]::-moz-range-thumb {
+    appearance: none;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    height: 2.5rem;
+    width: 2.5rem;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.15);
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #db2777 100%);
+}
+
+input[type="range"]::-moz-range-thumb:hover {
+    transform: scale(1.3);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.15);
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #db2777 100%);
+}
+
+/* Slider container with ticks */
+.slider-container {
+    position: relative;
+    margin: 1rem 0;
+}
+
+.slider-ticks {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    padding: 0 1.25rem; /* Allineato con il cursore */
+}
+
+.tick {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.tick-mark {
+    width: 3px;
+    height: 1rem;
+    background: linear-gradient(to bottom, #6b7280, #374151);
+    border-radius: 2px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.tick-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #374151;
+    margin-top: 0.25rem;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* Active tick highlighting */
+.tick.active .tick-mark {
+    background: linear-gradient(to bottom, #3b82f6, #1d4ed8);
+    height: 1.25rem;
+    width: 4px;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+}
+
+.tick.active .tick-label {
+    color: #1d4ed8;
+    font-weight: 700;
+    transform: scale(1.1);
+}
+
+/* Canvas styles */
+#puzzleCanvas {
+    max-width: 100%;
+    height: auto;
+    background: white;
+    image-rendering: crisp-edges;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+}
+
+/* Button hover effects */
+button {
+    position: relative;
+    overflow: hidden;
+}
+
+button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+button:hover::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* Loading spinner animation */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    h1 {
+        font-size: 2rem;
+    }
+    
+    .upload-area {
+        padding: 2rem;
+    }
+    
+    button {
+        font-size: 1rem;
+        padding: 0.75rem 1.5rem;
+    }
+}
+
+/* Print styles for PDF */
+@media print {
+    body {
+        background: white !important;
+    }
+    
+    .no-print {
+        display: none !important;
+    }
+    
+    #puzzleCanvas {
+        border: none !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        page-break-inside: avoid;
+    }
+}
+
+/* Puzzle piece visual hint */
+.puzzle-hint {
+    position: relative;
+    display: inline-block;
+}
+
+.puzzle-hint::before,
+.puzzle-hint::after {
+    content: '🧩';
+    position: absolute;
+    font-size: 2rem;
+    animation: float 3s ease-in-out infinite;
+}
+
+.puzzle-hint::before {
+    top: -20px;
+    left: -30px;
+    animation-delay: 0s;
+}
+
+.puzzle-hint::after {
+    bottom: -20px;
+    right: -30px;
+    animation-delay: 1.5s;
+}
+
+/* Drag and drop visual feedback */
+.drag-over {
+    border-color: #8b5cf6 !important;
+    background: linear-gradient(to br, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1)) !important;
+}
+
+/* Success animation */
+@keyframes success {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.success-animation {
+    animation: success 0.5s ease-out;
+}
+
+/* Error shake animation */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+    20%, 40%, 60%, 80% { transform: translateX(10px); }
+}
+
+.error-shake {
+    animation: shake 0.6s;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: linear-gradient(to bottom, #f3e8ff, #fce7f3);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    border: 2px solid #f3e8ff;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #5a67d8 0%, #6b3d8f 100%);
+}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle Maker - Scuola dell'Infanzia</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- jsPDF per generazione PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- PDF.js per leggere PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 min-h-screen font-['Fredoka']">
+    
+    <!-- Header -->
+    <header class="bg-white shadow-lg rounded-b-3xl">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-center">
+                <i class="fas fa-puzzle-piece text-4xl text-purple-500 mr-3"></i>
+                <h1 class="text-4xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                    Crea il Tuo Puzzle!
+                </h1>
+                <i class="fas fa-puzzle-piece text-4xl text-pink-500 ml-3"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        
+        <!-- Upload Section -->
+        <div class="bg-white rounded-3xl shadow-xl p-8 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                <i class="fas fa-upload text-blue-500 mr-2"></i>
+                Carica la tua immagine
+            </h2>
+            
+            <div class="upload-area border-4 border-dashed border-purple-300 rounded-2xl p-12 text-center hover:border-purple-500 transition-colors cursor-pointer bg-gradient-to-br from-purple-50 to-pink-50" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt text-6xl text-purple-400 mb-4"></i>
+                <p class="text-xl text-gray-700 mb-2">Clicca o trascina qui la tua immagine</p>
+                <p class="text-sm text-gray-500">Formati supportati: JPG, PNG, PDF</p>
+                <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf" class="hidden">
+                <button class="mt-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-full font-semibold hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105">
+                    <i class="fas fa-folder-open mr-2"></i>
+                    Scegli File
+                </button>
+            </div>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="bg-white rounded-3xl shadow-xl p-8 mb-8" id="controlsSection" style="display: none;">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                <i class="fas fa-sliders-h text-green-500 mr-2"></i>
+                Personalizza il tuo Puzzle
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Numero di pezzi orizzontali -->
+                <div class="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 rounded-xl">
+                    <label class="block text-lg font-medium text-gray-700 mb-2">
+                        <i class="fas fa-arrows-alt-h text-blue-500 mr-2"></i>
+                        Pezzi Orizzontali
+                    </label>
+                    <div class="slider-container">
+                        <div class="slider-ticks" id="piecesXTicks"></div>
+                        <input type="range" id="piecesX" min="2" max="8" value="4" class="w-full">
+                    </div>
+                    <div class="text-center mt-2">
+                        <span id="piecesXValue" class="text-2xl font-bold text-blue-600">4</span>
+                    </div>
+                </div>
+                
+                <!-- Numero di pezzi verticali -->
+                <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-xl">
+                    <label class="block text-lg font-medium text-gray-700 mb-2">
+                        <i class="fas fa-arrows-alt-v text-green-500 mr-2"></i>
+                        Pezzi Verticali
+                    </label>
+                    <div class="slider-container">
+                        <div class="slider-ticks" id="piecesYTicks"></div>
+                        <input type="range" id="piecesY" min="2" max="6" value="3" class="w-full">
+                    </div>
+                    <div class="text-center mt-2">
+                        <span id="piecesYValue" class="text-2xl font-bold text-green-600">3</span>
+                    </div>
+                </div>
+                
+                <!-- Spessore linea -->
+                <div class="bg-gradient-to-br from-purple-50 to-pink-50 p-4 rounded-xl">
+                    <label class="block text-lg font-medium text-gray-700 mb-2">
+                        <i class="fas fa-pen text-purple-500 mr-2"></i>
+                        Spessore Linea
+                    </label>
+                    <div class="slider-container">
+                        <div class="slider-ticks" id="lineWidthTicks"></div>
+                        <input type="range" id="lineWidth" min="1" max="5" value="2" class="w-full">
+                    </div>
+                    <div class="text-center mt-2">
+                        <span id="lineWidthValue" class="text-2xl font-bold text-purple-600">2</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-center mt-8 space-x-4">
+                <button id="generateBtn" class="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-green-600 hover:to-emerald-600 transition-all transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-magic mr-2"></i>
+                    Genera Puzzle
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="bg-white rounded-3xl shadow-xl p-8" id="previewSection" style="display: none;">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                <i class="fas fa-eye text-indigo-500 mr-2"></i>
+                Anteprima Puzzle
+            </h2>
+            
+            <div class="bg-gray-50 rounded-2xl p-4 mb-6">
+                <canvas id="puzzleCanvas" class="mx-auto border-2 border-gray-300 rounded-lg shadow-md"></canvas>
+            </div>
+            
+            <div class="flex justify-center space-x-4">
+                <button id="downloadPdfBtn" class="bg-gradient-to-r from-red-500 to-pink-500 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-red-600 hover:to-pink-600 transition-all transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-file-pdf mr-2"></i>
+                    Scarica PDF
+                </button>
+                <button id="resetBtn" class="bg-gradient-to-r from-gray-500 to-gray-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-gray-600 hover:to-gray-700 transition-all transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-redo mr-2"></i>
+                    Ricomincia
+                </button>
+            </div>
+        </div>
+        
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+            <div class="bg-white rounded-3xl p-8 shadow-2xl">
+                <div class="flex flex-col items-center">
+                    <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-purple-500"></div>
+                    <p class="mt-4 text-lg font-semibold text-gray-700">Elaborazione in corso...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 pb-8">
+        <div class="container mx-auto px-4 text-center">
+            <img src="logo.png" alt="Logo" class="w-48 h-48 mx-auto object-contain drop-shadow-lg">
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+</body>
+</html>

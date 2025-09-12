@@ -1,0 +1,31 @@
+{
+  "name": "puzzle-maker",
+  "version": "1.0.0",
+  "description": "Web application per creare puzzle personalizzati per la scuola dell'infanzia",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx http-server"
+  },
+  "keywords": [
+    "puzzle",
+    "education",
+    "kids",
+    "school",
+    "infanzia",
+    "educational-game",
+    "javascript",
+    "canvas",
+    "pdf-generation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "homepage": "https://github.com/[tuo-username]/puzzle-maker#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/[tuo-username]/puzzle-maker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/[tuo-username]/puzzle-maker/issues"
+  }
+}

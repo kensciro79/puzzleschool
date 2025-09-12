@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Progetto Puzzle Maker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-2xl w-full">
+        <div class="text-center mb-8">
+            <i class="fas fa-download text-6xl text-purple-500 mb-4"></i>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Download Progetto Puzzle Maker</h1>
+            <p class="text-gray-600">Clicca il pulsante per scaricare tutti i file del progetto</p>
+        </div>
+        
+        <div class="bg-gray-50 rounded-xl p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">
+                <i class="fas fa-folder-open text-blue-500 mr-2"></i>
+                Struttura del Progetto:
+            </h2>
+            <ul class="space-y-2 text-gray-700">
+                <li><i class="fas fa-file-code text-orange-500 mr-2"></i> index.html - Pagina principale</li>
+                <li><i class="fas fa-folder text-yellow-500 mr-2"></i> css/
+                    <ul class="ml-6 mt-1">
+                        <li><i class="fas fa-file-code text-blue-500 mr-2"></i> style.css - Stili personalizzati</li>
+                    </ul>
+                </li>
+                <li><i class="fas fa-folder text-yellow-500 mr-2"></i> js/
+                    <ul class="ml-6 mt-1">
+                        <li><i class="fas fa-file-code text-yellow-600 mr-2"></i> main.js - Logica applicazione</li>
+                    </ul>
+                </li>
+                <li><i class="fas fa-file-alt text-green-500 mr-2"></i> README.md - Documentazione</li>
+                <li><i class="fas fa-file-alt text-purple-500 mr-2"></i> LICENSE - Licenza MIT</li>
+                <li><i class="fas fa-file text-gray-500 mr-2"></i> .gitignore - File Git</li>
+                <li><i class="fas fa-file text-blue-600 mr-2"></i> package.json - Configurazione progetto</li>
+            </ul>
+        </div>
+        
+        <button onclick="downloadProject()" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105 shadow-lg">
+            <i class="fas fa-download mr-2"></i>
+            Scarica Progetto ZIP
+        </button>
+        
+        <div id="status" class="mt-4 text-center text-gray-600"></div>
+    </div>
+
+    <script>
+        async function downloadProject() {
+            const statusEl = document.getElementById('status');
+            statusEl.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Preparazione download...';
+            
+            try {
+                const zip = new JSZip();
+                
+                // Fetch all project files
+                const files = [
+                    { path: 'index.html', url: 'index.html' },
+                    { path: 'css/style.css', url: 'css/style.css' },
+                    { path: 'js/main.js', url: 'js/main.js' },
+                    { path: 'README.md', url: 'README.md' },
+                    { path: 'LICENSE', url: 'LICENSE' },
+                    { path: '.gitignore', url: '.gitignore' },
+                    { path: 'package.json', url: 'package.json' }
+                ];
+                
+                // Add files to zip
+                for (const file of files) {
+                    try {
+                        const response = await fetch(file.url);
+                        if (response.ok) {
+                            const content = await response.text();
+                            zip.file(file.path, content);
+                            statusEl.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i>Aggiunto: ${file.path}`;
+                        }
+                    } catch (error) {
+                        console.warn(`Could not fetch ${file.path}:`, error);
+                    }
+                }
+                
+                // Generate and download zip
+                statusEl.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generazione archivio ZIP...';
+                const blob = await zip.generateAsync({ type: 'blob' });
+                
+                // Save the file
+                saveAs(blob, 'puzzle-maker-project.zip');
+                
+                statusEl.innerHTML = '<i class="fas fa-check-circle text-green-500 mr-2"></i>Download completato!';
+                
+                // Show instructions
+                setTimeout(() => {
+                    statusEl.innerHTML = `
+                        <div class="mt-4 p-4 bg-blue-50 rounded-lg text-left">
+                            <h3 class="font-semibold text-blue-900 mb-2">
+                                <i class="fas fa-info-circle mr-2"></i>Prossimi passi:
+                            </h3>
+                            <ol class="list-decimal list-inside text-blue-800 space-y-1 text-sm">
+                                <li>Estrai il file ZIP scaricato</li>
+                                <li>Crea una repository su GitHub</li>
+                                <li>Carica i file nella repository</li>
+                                <li>Abilita GitHub Pages per pubblicare online</li>
+                            </ol>
+                        </div>
+                    `;
+                }, 2000);
+                
+            } catch (error) {
+                statusEl.innerHTML = `<i class="fas fa-exclamation-circle text-red-500 mr-2"></i>Errore: ${error.message}`;
+            }
+        }
+        
+        // Alternative method - create download links for individual files
+        function createManualDownloads() {
+            const files = {
+                'index.html': 'index.html',
+                'style.css': 'css/style.css', 
+                'main.js': 'js/main.js',
+                'README.md': 'README.md',
+                'LICENSE': 'LICENSE',
+                '.gitignore': '.gitignore',
+                'package.json': 'package.json'
+            };
+            
+            const container = document.createElement('div');
+            container.className = 'mt-6 p-4 bg-yellow-50 rounded-lg';
+            container.innerHTML = `
+                <h3 class="font-semibold text-yellow-900 mb-3">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    Download Manuale (alternativa):
+                </h3>
+                <p class="text-yellow-800 text-sm mb-3">
+                    Se il download ZIP non funziona, puoi scaricare i file singolarmente:
+                </p>
+                <div class="space-y-2" id="manual-links"></div>
+            `;
+            
+            document.querySelector('.bg-white').appendChild(container);
+            
+            const linksContainer = document.getElementById('manual-links');
+            
+            for (const [filename, path] of Object.entries(files)) {
+                const link = document.createElement('a');
+                link.href = path;
+                link.download = filename;
+                link.className = 'inline-block text-blue-600 hover:text-blue-800 text-sm mr-4';
+                link.innerHTML = `<i class="fas fa-file-download mr-1"></i>${filename}`;
+                linksContainer.appendChild(link);
+            }
+        }
+        
+        // Add manual download option after page loads
+        setTimeout(createManualDownloads, 1000);
+    </script>
+</body>
+</html>
