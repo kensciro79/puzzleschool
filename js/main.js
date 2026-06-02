@@ -245,7 +245,7 @@ class PuzzleMaker {
         const pieceHeight = canvasHeight / piecesY;
         
         // Draw puzzle lines
-        this.ctx.strokeStyle = '#000000';
+        this.ctx.strokeStyle = '#A33689';
         this.ctx.lineWidth = lineWidth;
         this.ctx.setLineDash([10, 5]); // Dashed line pattern
         
@@ -433,18 +433,17 @@ class PuzzleMaker {
     }
 
     showNotification(message, type) {
-        // Create notification element
         const notification = document.createElement('div');
-        notification.className = `fixed top-4 right-4 px-6 py-4 rounded-lg shadow-lg z-50 ${
-            type === 'success' ? 'bg-green-500' : 'bg-red-500'
-        } text-white font-semibold transform translate-x-full transition-transform duration-300`;
+        notification.className = `app-notification ${type === 'success' ? 'notification-success' : 'notification-error'}`;
         
-        notification.innerHTML = `
-            <div class="flex items-center">
-                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>
-                ${message}
-            </div>
-        `;
+        const icon = document.createElement('i');
+        icon.className = `fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}`;
+
+        const text = document.createElement('span');
+        text.textContent = message;
+
+        notification.appendChild(icon);
+        notification.appendChild(text);
         
         document.body.appendChild(notification);
         
