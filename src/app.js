@@ -1,12 +1,15 @@
 // Stato dell'app e collegamento con la pagina.
-import { COUNTS, MAX_SIDE, bestGrid, clamp, computeLayout, formatCm } from './layout.js';
+import { COUNTS, MAX_SIDE, bestGrid, clamp, computeLayout, formatCm, orientationFor } from './layout.js';
 import { describeBaseSheet, describeCutSheet } from './sheet.js';
-import { drawTable } from './table.js';
+import { drawTable, tableScale } from './table.js';
 import { loadPicture } from './picture.js';
 import { download, makePdf } from './export.js';
 
 const $ = (id) => document.getElementById(id);
-const DEFAULTS = { picture: null, rows: 3, cols: 4, format: 'a4', cut: 'knob', line: 'medium', base: 'none', view: 'sheet' };
+const DEFAULTS = {
+  picture: null, rows: 3, cols: 4, format: 'a4', cut: 'knob', line: 'medium', base: 'none', view: 'sheet',
+  orientation: 'portrait', fit: 'whole', focus: { x: 0.5, y: 0.5 },
+};
 const DEFAULT_COUNT = 12;
 const CUT_NOTES = {
   straight: 'Il più facile con le forbici, per chi comincia.',
@@ -24,6 +27,13 @@ let busy = false;
 const canvas = $('table');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+/** La griglia di `count` pezzi piu' quadrati, nell'area che l'immagine occupa con queste scelte. */
+function gridFor(count, patch = {}) {
+  const { picture, ...rest } = { ...state, ...patch };
+  const { rect } = computeLayout({ image: picture, ...rest });
+  return bestGrid(count, rect.width / rect.height);
+}
+
 function update(patch) {
   state = { ...state, ...patch };
   render();
@@ -34,10 +44,10 @@ function update(patch) {
 $('counts').innerHTML = COUNTS.map((count) => `<label><input type="radio" name="count" value="${count}" aria-label="${count} pezzi"><span>${count}</span></label>`).join('');
 
 function render() {
-  const { picture, rows, cols, cut, base, format } = state;
+  const { picture, base } = state;
   if (state.view === 'base' && base === 'none') state.view = 'sheet';
   const ready = Boolean(picture);
-  layout = ready ? computeLayout({ image: picture, rows, cols, cut, format }) : null;
+  layout = ready ? computeLayout({ image: picture, ...state }) : null;
 
   document.body.dataset.state = ready ? 'ready' : 'empty';
   $('start').hidden = ready;
@@ -47,12 +57,16 @@ function render() {
     renderTexts();
   }
   renderWarning();
-  canvas.setAttribute('aria-label', tableLabel());
+  const movable = ready && canMove();
+  canvas.classList.toggle('movable', movable);
+  if (movable) canvas.tabIndex = 0;
+  else canvas.removeAttribute('tabindex');
+  canvas.setAttribute('aria-label', tableLabel() + (movable ? ' Usa le frecce per spostare l\'immagine.' : ''));
   animateTable();
 }
 
 function renderControls() {
-  const { picture, rows, cols, format, cut, line, base, view } = state;
+  const { picture, rows, cols, format, orientation, fit, cut, line, base, view } = state;
   $('pictureName').textContent = picture.name;
   $('pictureName').title = picture.name;
   $('pageControl').hidden = picture.pages < 2;
@@ -65,9 +79,11 @@ function renderControls() {
     more.disabled = value >= (name === 'page' ? picture.pages : MAX_SIDE);
   }
   for (const input of document.querySelectorAll('input[name="count"]')) input.checked = Number(input.value) === rows * cols;
-  for (const [name, value] of Object.entries({ format, cut, line, base, view })) {
+  for (const [name, value] of Object.entries({ format, orientation, fit, cut, line, base, view })) {
     document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true;
   }
+  $('formats').dataset.orientation = orientation;
+  $('fitNote').hidden = !canMove();
   $('cutNote').textContent = CUT_NOTES[cut];
   $('baseView').hidden = base === 'none';
 }
@@ -99,23 +115,32 @@ function tableLabel() {
 /* ---------- Tappetino ---------- */
 
 let shown = 1; // 0 foglio intero, 1 pezzi separati
+let zoom = 1; // 1 quando il foglio ha la misura del suo formato
+let lastSide = 0; // lato lungo del foglio sullo schermo, per partire da li' quando cambia formato
 let frame = 0;
 
-/** Il foglio si apre nei suoi pezzi, o si ricompone. */
+const sideOnScreen = () => (layout
+  ? tableScale(canvas.clientWidth, canvas.clientHeight, layout) * Math.max(layout.page.width, layout.page.height) : 0);
+
+/** Il foglio si apre nei suoi pezzi o si ricompone, e cresce o si restringe quando cambia formato. */
 function animateTable() {
   cancelAnimationFrame(frame);
   const from = shown;
+  const side = sideOnScreen();
+  const zoomFrom = side && lastSide ? lastSide / side : 1;
   const to = !layout || state.view === 'pieces' ? 1 : 0;
-  if (from === to || reducedMotion.matches || document.hidden) {
+  if ((from === to && Math.abs(zoomFrom - 1) < 0.01) || reducedMotion.matches || document.hidden) {
     shown = to;
+    zoom = 1;
     paintTable();
     return;
   }
   const start = performance.now();
   const tick = (now) => {
     const t = clamp((now - start) / 420, 0, 1);
-    shown = from + (to - from) * (1 - (1 - t) ** 3);
-    if (t === 1) shown = to;
+    const eased = 1 - (1 - t) ** 3;
+    shown = t === 1 ? to : from + (to - from) * eased;
+    zoom = t === 1 ? 1 : zoomFrom + (1 - zoomFrom) * eased;
     paintTable();
     if (t < 1) frame = requestAnimationFrame(tick);
   };
@@ -140,10 +165,45 @@ function paintTable() {
     return;
   }
   const sheet = layout && (state.view === 'base' ? describeBaseSheet(layout, state.base) : describeCutSheet(layout, state.line));
-  drawTable(context, width, height, { ...scene, sheet, cut: layout ? shown : 1 });
+  drawTable(context, width, height, { ...scene, sheet, zoom, cut: layout ? shown : 1, hero: !layout });
+  lastSide = sideOnScreen() * zoom;
 }
 
 new ResizeObserver(paintTable).observe(canvas);
+document.fonts.load('500 14px Lexend').then(paintTable, () => {});
+
+/* ---------- Spostare l'immagine quando riempie il foglio ---------- */
+
+const canMove = () => layout.crop.width < 0.999 || layout.crop.height < 0.999;
+
+/** Sposta l'immagine di tot pixel dello schermo. */
+function moveBy(dx, dy) {
+  const { crop, rect } = layout;
+  const scale = tableScale(canvas.clientWidth, canvas.clientHeight, layout);
+  const move = (value, pixels, part, side) => (part < 0.999
+    ? clamp(value - ((pixels / (side * scale)) * part) / (1 - part), 0, 1) : value);
+  update({ focus: { x: move(state.focus.x, dx, crop.width, rect.width), y: move(state.focus.y, dy, crop.height, rect.height) } });
+}
+
+let drag = null;
+canvas.addEventListener('pointerdown', (event) => {
+  if (!layout || !canMove() || !event.isPrimary) return;
+  drag = { x: event.clientX, y: event.clientY };
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', (event) => {
+  if (!drag || !event.isPrimary || !layout || !canMove()) return;
+  const { x, y } = drag;
+  drag = { x: event.clientX, y: event.clientY };
+  moveBy(event.clientX - x, event.clientY - y);
+});
+for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { drag = null; });
+canvas.addEventListener('keydown', (event) => {
+  const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+  if (!direction || !layout || !canMove()) return;
+  event.preventDefault();
+  moveBy(direction[0] * 12, direction[1] * 12);
+});
 
 /* ---------- Immagine ---------- */
 
@@ -155,7 +215,10 @@ async function openPicture(load) {
     if (ticket !== loading) return;
     const count = state.picture ? state.rows * state.cols : DEFAULT_COUNT;
     hideToast();
-    update({ picture, ...bestGrid(count, picture.width / picture.height) });
+    // Un'immagine nuova sceglie il verso che le sta meglio; un'altra pagina dello stesso PDF tiene quello scelto.
+    const samePdf = state.picture?.openPage && state.picture.openPage === picture.openPage;
+    const patch = { picture, focus: { ...DEFAULTS.focus }, orientation: samePdf ? state.orientation : orientationFor(picture) };
+    update({ ...patch, ...gridFor(count, patch) });
   } catch (error) {
     if (ticket !== loading) return;
     console.error(error);
@@ -241,14 +304,22 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
 }
 
 $('counts').addEventListener('change', (event) => {
-  update(bestGrid(Number(event.target.value), state.picture.width / state.picture.height));
+  update(gridFor(Number(event.target.value)));
 });
 for (const name of ['format', 'cut', 'line', 'view']) {
   for (const input of document.querySelectorAll(`input[name="${name}"]`)) {
     input.addEventListener('change', () => update({ [name]: input.value }));
   }
 }
-for (const input of document.querySelectorAll('input[name="format"]')) {
+for (const name of ['orientation', 'fit']) {
+  for (const input of document.querySelectorAll(`input[name="${name}"]`)) {
+    input.addEventListener('change', () => {
+      const patch = { [name]: input.value };
+      update({ ...patch, ...gridFor(state.rows * state.cols, patch) });
+    });
+  }
+}
+for (const input of document.querySelectorAll('input[name="format"], input[name="orientation"]')) {
   input.addEventListener('change', hideToast); // l'avviso del PDF di prima parla di un'altra carta
 }
 for (const input of document.querySelectorAll('input[name="base"]')) {

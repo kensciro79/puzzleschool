@@ -4,6 +4,8 @@ const MAX_PIXELS = 16_000_000; // oltre, Safari su iPad lascia il canvas vuoto
 const PREVIEW_SIDE = 1600;
 const PDF_SIDE = 3200; // il lato lungo di un A4 a circa 290 punti per pollice
 
+const WHOLE = { x: 0, y: 0, width: 1, height: 1 };
+
 const isPdf = (blob, name) => blob.type === 'application/pdf' || /\.pdf$/i.test(name);
 
 /** `picture.pages` e `picture.page` servono solo ai PDF; `openPage` apre un'altra pagina dello stesso file. */
@@ -64,8 +66,8 @@ function blank(width, height) {
   return { canvas, context };
 }
 
-export function copy(source, width, height, scale) {
-  const { canvas, context } = blank(width * scale, height * scale);
-  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+export function copy(source, width, height, scale, crop = WHOLE) {
+  const { canvas, context } = blank(width * crop.width * scale, height * crop.height * scale);
+  context.drawImage(source, width * crop.x, height * crop.y, width * crop.width, height * crop.height, 0, 0, canvas.width, canvas.height);
   return canvas;
 }

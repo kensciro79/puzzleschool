@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CUTS, cutLines, edge, pieceOutline, pieces, reverse } from '../src/cut.js';
 import { COUNTS, FORMATS, MAX_SIDE, bestGrid, computeLayout } from '../src/layout.js';
+import { tableScale } from '../src/table.js';
 import { describeBaseSheet, describeCutSheet } from '../src/sheet.js';
 
 const IMAGES = [{ width: 3000, height: 4000 }, { width: 1600, height: 900 }, { width: 500, height: 500 }, { width: 4000, height: 500 }];
@@ -88,6 +89,35 @@ test('ogni numero proposto ha una griglia, coi pezzi il piu\' quadrati possibile
   }
   assert.deepEqual(bestGrid(12, 0.75), { rows: 4, cols: 3 });
   assert.deepEqual(bestGrid(12, 1.5), { rows: 3, cols: 4 });
+});
+
+test('ogni immagine sta in tutti e due i versi, intera o a riempire', () => {
+  for (const image of IMAGES) for (const orientation of ['portrait', 'landscape']) {
+    const whole = computeLayout({ image, rows: 2, cols: 2, cut: 'knob', orientation });
+    assert.equal(whole.page.width > whole.page.height, orientation === 'landscape');
+    assert.deepEqual(whole.crop, { x: 0, y: 0, width: 1, height: 1 });
+    for (const focus of [{ x: 0, y: 0 }, { x: 1, y: 1 }]) {
+      const { crop, rect, page, margin } = computeLayout({ image, rows: 2, cols: 2, cut: 'knob', orientation, fit: 'fill', focus });
+      assert.ok(Math.abs(rect.width - (page.width - 2 * margin)) < 1e-9 && Math.abs(rect.height - (page.height - 2 * margin)) < 1e-9);
+      assert.ok(crop.x >= 0 && crop.y >= 0 && crop.x + crop.width <= 1 + 1e-9 && crop.y + crop.height <= 1 + 1e-9);
+      const shape = (crop.width * image.width) / (crop.height * image.height);
+      assert.ok(Math.abs(shape - rect.width / rect.height) < 1e-6, 'non si deforma');
+    }
+  }
+});
+
+test('in anteprima un formato piu\' grande si vede piu\' grande e sta nel tappetino', () => {
+  for (const [width, height] of [[928, 730], [672, 483], [390, 300], [820, 432], [1568, 963], [320, 220]]) {
+    for (const orientation of ['portrait', 'landscape']) {
+      const sides = Object.keys(FORMATS).map((format) => {
+        const layout = computeLayout({ image: IMAGES[0], rows: 2, cols: 2, cut: 'knob', format, orientation });
+        const scale = tableScale(width, height, layout);
+        assert.ok(layout.page.width * scale < width && layout.page.height * scale < height);
+        return layout.page.width * scale;
+      });
+      for (let i = 1; i < sides.length; i += 1) assert.ok(sides[i] > sides[i - 1] * 1.08, `${width}x${height} ${orientation} ${sides}`);
+    }
+  }
 });
 
 test('avvisa per i pezzi piccoli e per le immagini sgranate', () => {

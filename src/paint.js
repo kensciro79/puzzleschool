@@ -10,6 +10,14 @@ export function trace(context, { start, curves }) {
   for (const curve of curves) context.bezierCurveTo(...curve);
 }
 
+export function drawCropped(context, picture, crop, rect) {
+  const { width, height } = picture;
+  context.drawImage(
+    picture, crop.x * width, crop.y * height, crop.width * width, crop.height * height,
+    rect.x, rect.y, rect.width, rect.height,
+  );
+}
+
 /** Il contesto dev'essere gia' in millimetri, con l'origine nell'angolo del foglio. */
 export function paintOnCanvas(context, { page, ops }, picture) {
   context.fillStyle = '#FFFFFF';
@@ -18,7 +26,7 @@ export function paintOnCanvas(context, { page, ops }, picture) {
     context.save();
     if (op.type === 'picture') {
       context.globalAlpha = op.strength;
-      context.drawImage(picture, op.x, op.y, op.width, op.height);
+      drawCropped(context, picture, op.crop, op);
     } else if (op.type === 'path') {
       trace(context, op);
       context.strokeStyle = op.color;
@@ -38,8 +46,8 @@ export function paintOnCanvas(context, { page, ops }, picture) {
 export function paintOnPdf(doc, { ops }, picture) {
   for (const op of ops) {
     if (op.type === 'picture') {
-      const scale = Math.min(1, ((op.width / 25.4) * PRINT_DPI) / picture.width);
-      const print = copy(picture, picture.width, picture.height, scale);
+      const scale = Math.min(1, ((op.width / 25.4) * PRINT_DPI) / (picture.width * op.crop.width));
+      const print = copy(picture, picture.width, picture.height, scale, op.crop);
       if (op.strength < 1) {
         const context = print.getContext('2d');
         context.fillStyle = `rgba(255, 255, 255, ${1 - op.strength})`;

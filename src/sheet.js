@@ -11,7 +11,7 @@ export function describeCutSheet(layout, line) {
   return {
     page: layout.page,
     ops: [
-      { type: 'picture', ...layout.rect, strength: 1 },
+      { type: 'picture', ...layout.rect, crop: layout.crop, strength: 1 },
       ...lines.map((path) => ({ type: 'path', ...path, color: '#FFFFFF', width: width + 0.8 })),
       ...lines.map((path) => ({ type: 'path', ...path, color: CUT_COLOR, width, dash: [2.5 + width * 2, 1.5 + width] })),
     ],
@@ -28,7 +28,7 @@ export function describeBaseSheet(layout, base) {
   return {
     page,
     ops: [
-      ...(base === 'pale' ? [{ type: 'picture', ...rect, strength: 0.28 }] : []),
+      ...(base === 'pale' ? [{ type: 'picture', ...rect, crop: layout.crop, strength: 0.28 }] : []),
       ...cutLines(layout).map((path) => ({ type: 'path', ...path, color: '#8A80A8', width: 0.4 })),
       { type: 'text', x: rect.x, y, size: small ? 8 : 11, color: '#5D5170', value: 'Nome' },
       {

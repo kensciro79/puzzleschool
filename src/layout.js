@@ -27,18 +27,27 @@ export function bestGrid(count, ratio) {
   return best && { rows: best.rows, cols: best.cols };
 }
 
-export function computeLayout({ image, rows, cols, cut, format = 'a4' }) {
-  const ratio = image.width / image.height;
-  const landscape = ratio > 1;
+export const orientationFor = (image) => (image.width > image.height ? 'landscape' : 'portrait');
+
+/** `crop` e' la parte d'immagine che si stampa, in frazioni da 0 a 1; `focus` dice da che parte tenerla. */
+export function computeLayout({
+  image, rows, cols, cut, format = 'a4', orientation = orientationFor(image), fit = 'whole', focus = { x: 0.5, y: 0.5 },
+}) {
   const { short, long, margin } = FORMATS[format];
-  const page = landscape ? { width: long, height: short } : { width: short, height: long };
-  const width = Math.min(page.width - 2 * margin, (page.height - 2 * margin) * ratio);
-  const height = width / ratio;
+  const page = orientation === 'landscape' ? { width: long, height: short } : { width: short, height: long };
+  const room = { width: page.width - 2 * margin, height: page.height - 2 * margin };
+  const ratio = image.width / image.height;
+  const roomRatio = room.width / room.height;
+  const fill = fit === 'fill';
+  const width = fill ? room.width : Math.min(room.width, room.height * ratio);
+  const height = fill ? room.height : width / ratio;
   const rect = { x: (page.width - width) / 2, y: (page.height - height) / 2, width, height };
+  const part = fill ? { width: Math.min(1, roomRatio / ratio), height: Math.min(1, ratio / roomRatio) } : { width: 1, height: 1 };
+  const crop = { x: (1 - part.width) * focus.x, y: (1 - part.height) * focus.y, ...part };
   const piece = { width: width / cols, height: height / rows };
-  const dpi = image.width / (width / 25.4);
+  const dpi = (image.width * crop.width) / (width / 25.4);
   return {
-    format, margin, page, rect, rows, cols, cut, piece, dpi,
+    format, margin, page, rect, crop, rows, cols, cut, piece, dpi,
     count: rows * cols,
     small: Math.min(piece.width, piece.height) < MIN_PIECE,
     blurry: dpi < MIN_DPI,

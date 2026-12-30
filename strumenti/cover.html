@@ -62,7 +62,7 @@
   const layout = computeLayout({ image: picture, rows: 3, cols: 4, cut: 'knob' });
   const context = document.querySelector('#tavolo').getContext('2d');
   context.scale(2, 2);
-  drawTable(context, 604, 440, { layout, picture: picture.preview, cut: 1 });
+  drawTable(context, 604, 440, { layout, picture: picture.preview, cut: 1, hero: true });
 </script>
 </body>
 </html>

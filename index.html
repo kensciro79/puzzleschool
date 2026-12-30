@@ -44,15 +44,24 @@
         </div>
       </div>
 
-      <fieldset>
-        <legend>Formato del foglio</legend>
-        <div class="choice formats">
-          <label><input type="radio" name="format" value="a6"><span>A6</span></label>
-          <label><input type="radio" name="format" value="a5"><span>A5</span></label>
-          <label><input type="radio" name="format" value="a4"><span>A4</span></label>
-          <label><input type="radio" name="format" value="a3"><span>A3</span></label>
-          <label><input type="radio" name="format" value="a2"><span>A2</span></label>
+      <fieldset class="paper-set">
+        <legend>Foglio da stampare</legend>
+        <div class="choice formats" id="formats" role="group" aria-label="Formato">
+          <label><input type="radio" name="format" value="a6"><span><i class="paper a6"></i>A6</span></label>
+          <label><input type="radio" name="format" value="a5"><span><i class="paper a5"></i>A5</span></label>
+          <label><input type="radio" name="format" value="a4"><span><i class="paper a4"></i>A4</span></label>
+          <label><input type="radio" name="format" value="a3"><span><i class="paper a3"></i>A3</span></label>
+          <label><input type="radio" name="format" value="a2"><span><i class="paper a2"></i>A2</span></label>
         </div>
+        <div class="choice" role="group" aria-label="Verso">
+          <label><input type="radio" name="orientation" value="portrait"><span>Verticale</span></label>
+          <label><input type="radio" name="orientation" value="landscape"><span>Orizzontale</span></label>
+        </div>
+        <div class="choice" role="group" aria-label="Immagine">
+          <label><input type="radio" name="fit" value="whole"><span>Immagine intera</span></label>
+          <label><input type="radio" name="fit" value="fill"><span>Riempi il foglio</span></label>
+        </div>
+        <p class="note" id="fitNote" hidden>I bordi si tagliano: trascina l'immagine per scegliere cosa tenere.</p>
       </fieldset>
 
       <fieldset>
