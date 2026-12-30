@@ -1,0 +1,160 @@
+/* Colori con un compito: viola = marchio e scelta attiva, giallo = cio' che si preme, lilla scuro = il tappetino da taglio. */
+@font-face {
+  font-family: Lexend;
+  src: url("fonts/lexend.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --plum: #A33689;
+  --plum-dark: #7F2569;
+  --plum-pale: #F6E6F2;
+  --yellow: #FAC95F;
+  --yellow-dark: #E0A92F;
+  --ink: #2A1C38;
+  --ink-soft: #5D5170;
+  --surface: #FCFBFE;
+  --line: #CFC8E2;
+  --control: #8A80A8;
+  --mat: #6C6296;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--surface);
+  font-family: Lexend, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+h1, h2, p, ol, fieldset { margin: 0; padding: 0; }
+fieldset { min-width: 0; border: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
+
+/* Pannello */
+.panel { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.5rem; }
+.brand img { width: auto; height: 3rem; }
+.brand h1 { font-size: 1.125rem; font-weight: 600; line-height: 1.2; }
+
+.start { display: grid; gap: 1rem; margin-block: auto; padding: 1.5rem; }
+.start h2 { font-size: 2rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.start .action { margin-top: 0.75rem; }
+
+/* minmax(0, 1fr): senza, un nome di file lungo allarga la colonna e taglia tutti i comandi. */
+.controls { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.25rem; flex: 1; min-height: 0; padding: 0.5rem 1.5rem 1.5rem; overflow-y: auto; scrollbar-width: thin; }
+/* Ombra in basso finche' c'e' altro da scorrere: il primo sfondo si muove col contenuto e la copre alla fine. */
+.controls {
+  background:
+    linear-gradient(transparent, var(--surface) 70%) bottom / 100% 3rem no-repeat local,
+    linear-gradient(transparent, rgb(42 28 56 / 0.2)) bottom / 100% 0.875rem no-repeat scroll;
+}
+legend { padding: 0; margin-bottom: 0.5rem; font-weight: 600; }
+.note { color: var(--ink-soft); font-size: 0.875rem; }
+fieldset .note { margin-top: 0.5rem; }
+.picture { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.picture p { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-soft); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+
+.action, .quiet { min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 0.625rem; line-height: 1.2; }
+.action { min-height: 3.5rem; border: 0; border-bottom: 4px solid var(--yellow-dark); background: var(--yellow); font-size: 1.125rem; font-weight: 600; }
+.action:hover { background: #FFD67E; }
+.action:active { border-bottom-width: 1px; margin-bottom: 3px; }
+.quiet { flex-shrink: 0; border: 1px solid var(--control); background: transparent; font-size: 0.9375rem; }
+.quiet:hover { border-color: var(--plum); color: var(--plum-dark); }
+button:disabled { opacity: 0.55; cursor: default; }
+
+.stepper { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; height: 2.75rem; border: 1px solid var(--control); border-radius: 0.625rem; background: #fff; }
+.stepper button { border: 0; background: none; color: var(--plum); font-size: 1.375rem; font-weight: 600; line-height: 1; border-radius: 0.5rem; }
+.stepper button:hover:enabled { background: var(--plum-pale); }
+.stepper button:disabled { color: var(--ink-soft); }
+.stepper input { width: 100%; padding: 0; border: 0; background: none; font-weight: 600; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
+.sides label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; }
+
+.choice { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--control); border-radius: 0.625rem; background: #fff; }
+.choice label { position: relative; cursor: pointer; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.75rem; border-radius: 0.5rem; font-size: 0.9375rem; white-space: nowrap; }
+.choice input:checked + span { background: var(--plum); color: #fff; font-weight: 500; }
+.choice input:focus-visible + span { outline: 3px solid var(--plum); outline-offset: 3px; }
+.counts span { padding-inline: 0; font-size: 1.125rem; font-weight: 600; }
+.tall span { flex-direction: column; gap: 0.125rem; min-height: 4rem; padding-inline: 0.25rem; }
+.tall svg { width: 3rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-dasharray: 5 3; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; align-items: center; gap: 0.75rem; font-weight: 600; }
+
+.downloads { display: grid; gap: 0.75rem; padding: 1rem 1.5rem; border-top: 1px solid var(--line); }
+
+/* Tappetino */
+.stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--mat); }
+.stage-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1.5rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.size { font-size: 1.125rem; font-weight: 600; }
+.size span { color: var(--ink-soft); font-size: 0.9375rem; font-weight: 400; }
+.table { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.table canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scale-note { position: absolute; bottom: 0.75rem; right: 0.75rem; padding: 0.125rem 0.625rem; border-radius: 0.375rem; background: var(--mat); color: #fff; font-size: 0.8125rem; }
+
+.warning { padding: 0.75rem 1.5rem; background: #FFEBCB; color: #6B3A00; font-size: 0.9375rem; }
+.drop { position: absolute; inset: 1rem; display: grid; place-items: center; border: 4px dashed var(--plum); border-radius: 1rem; background: rgb(252 251 254 / 0.92); color: var(--plum-dark); font-size: 1.75rem; font-weight: 600; pointer-events: none; }
+
+.toast { position: fixed; bottom: 1.5rem; left: 50%; z-index: 2; display: flex; align-items: center; gap: 1rem; width: max-content; max-width: calc(100vw - 2rem); padding: 0.75rem 1.25rem; border-radius: 0.75rem; background: var(--ink); color: #fff; transform: translateX(-50%); visibility: hidden; }
+.toast.visible { visibility: visible; }
+.toast button { min-height: 2.75rem; padding: 0 0.75rem; border: 0; background: none; color: var(--yellow); font-weight: 600; }
+.toast :focus-visible { outline-color: var(--yellow); }
+
+/* Telefono e tablet in verticale: il tappetino sta sopra e resta in vista mentre si regola. */
+@media (max-width: 820px) {
+  body { display: flex; flex-direction: column; height: auto; min-height: 100dvh; overflow: visible; }
+  .panel, .start { display: contents; }
+  .brand { order: 0; padding: 0.75rem 1rem; }
+  .brand img { height: 2.5rem; }
+  .stage { order: 1; position: sticky; top: 0; z-index: 1; height: max(46dvh, 19rem); border-block: 1px solid var(--line); }
+  .stage-bar { padding: 0.5rem 1rem; }
+  .size { font-size: 1rem; }
+  .size span { font-size: 0.8125rem; }
+  .views span { padding-inline: 0.625rem; }
+  .start { order: 2; display: grid; margin: 0; padding: 1.5rem 1rem; }
+  .start h2 { font-size: 1.75rem; }
+  .controls { order: 2; flex: none; width: 100%; max-width: 34rem; margin-inline: auto; padding: 1.25rem 1rem; overflow: visible; }
+  .downloads { order: 3; width: 100%; max-width: 34rem; margin-inline: auto; padding: 1rem; }
+}
+
+/* Portatili e piattaforma, dove l'altezza e' poca: comandi piu' raccolti, sempre da 44 px dove si tocca. */
+@media (min-width: 821px) and (max-height: 860px) {
+  .brand { padding-block: 0.5rem; }
+  .brand img { height: 2.5rem; }
+  .controls { gap: 0.75rem; padding-block: 0.25rem 0.75rem; }
+  legend { margin-bottom: 0.25rem; }
+  fieldset .note { margin-top: 0.25rem; }
+  .sides { margin-top: 0.5rem; }
+  .tall span { min-height: 3.25rem; }
+  .sides label { margin-bottom: 0; }
+  .downloads { gap: 0.5rem; padding-block: 0.625rem; }
+  .downloads .action { min-height: 3rem; }
+}
+
+/* Telefono in orizzontale: scorre tutto il pannello, pulsanti compresi. */
+@media (min-width: 821px) and (max-height: 520px) {
+  .panel { overflow-y: auto; }
+  .brand { padding-block: 0.5rem; }
+  .start { margin-block: 0; padding-block: 0.5rem; }
+  .start h2 { font-size: 1.375rem; }
+  .controls { flex: none; overflow: visible; }
+}
+
+/* Dove il foglio riempie il tappetino, l'etichetta ne coprirebbe un angolo. */
+@media (max-width: 820px), (max-height: 520px) {
+  .scale-note { display: none; }
+}

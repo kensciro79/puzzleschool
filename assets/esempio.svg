@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="3000" viewBox="0 0 400 300">
+  <defs><clipPath id="corpo"><path id="b" d="M70 176c0-52 46-84 104-84 62 0 88 40 118 44 20 3 30-10 32-30 14 6 18 20 14 34-4 60-62 96-144 96-74 0-124-18-124-60z"/></clipPath></defs>
+  <path fill="#BFE6F2" d="M0 0h400v300H0z"/>
+  <circle cx="340" cy="46" r="26" fill="#FFD45C"/>
+  <g fill="#fff"><path d="M22 64a16 16 0 0 1 16-16 23 23 0 0 1 43-3 17 17 0 0 1 14 19z"/><path d="M228 50a12 12 0 0 1 12-12 18 18 0 0 1 33-2 14 14 0 0 1 12 14z"/></g>
+  <path fill="#5DB7D6" d="M0 148q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v152H0z"/>
+  <g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M168 86c0-24-6-36-26-38M172 86c0-24 6-36 26-38M170 84V44"/></g>
+  <path fill="#E8604C" d="M318 122c-24-4-36-24-32-46 18-2 30 8 36 22 8-16 24-24 42-18 0 24-18 42-46 42z"/>
+  <path fill="#E8604C" d="M70 176c0-52 46-84 104-84 62 0 88 40 118 44 20 3 24-10 26-30 18 2 24 20 20 34-4 60-62 96-144 96-74 0-124-18-124-60z"/>
+  <path clip-path="url(#corpo)" fill="#FFE9D2" d="M60 196c60 22 150 22 240-20v70H60z"/>
+  <path clip-path="url(#corpo)" fill="none" stroke="#F0BE9B" stroke-width="3" d="M110 214v30M140 219v30M170 220v30M200 217v30M230 210v30"/>
+  <circle cx="146" cy="146" r="13" fill="#fff"/><circle cx="144" cy="147" r="7.500" fill="#2A1C38"/><circle cx="141" cy="144" r="2.500" fill="#fff"/>
+  <path fill="none" stroke="#2A1C38" stroke-width="3.500" stroke-linecap="round" d="M106 176q18 13 36 1"/><circle cx="162" cy="172" r="8" fill="#F79A83"/>
+  <path fill="#C74936" d="M188 188c26 0 44 16 46 42-28 2-50-14-46-42z"/>
+  <path fill="#3D9CC0" d="M0 246q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v54H0z"/>
+  <g fill="#FFC845"><path d="M314 268c10-12 28-12 38 0-10 12-28 12-38 0z"/><path d="M346 268l16-10v20z"/></g><circle cx="323" cy="266" r="2" fill="#2A1C38"/>
+  <g fill="#7B5AA6"><path d="M34 276c8-10 24-10 32 0-8 10-24 10-32 0z"/><path d="M61 276l14-9v18z"/></g><circle cx="42" cy="274" r="2" fill="#fff"/>
+</svg>

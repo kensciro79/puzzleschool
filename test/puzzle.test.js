@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { CUTS, cutLines, edge, pieceOutline, pieces, reverse } from '../src/cut.js';
+import { COUNTS, MARGIN, MAX_SIDE, bestGrid, computeLayout } from '../src/layout.js';
+import { describeBaseSheet, describeCutSheet } from '../src/sheet.js';
+
+const IMAGES = [{ width: 3000, height: 4000 }, { width: 1600, height: 900 }, { width: 500, height: 500 }, { width: 4000, height: 500 }];
+const GRIDS = [[1, 2], [2, 2], [3, 4], [6, 2], [8, 8], [2, 8]];
+
+function* cases() {
+  for (const image of IMAGES) for (const [rows, cols] of GRIDS) for (const cut of CUTS) {
+    yield { layout: computeLayout({ image, rows, cols, cut }), name: `${image.width}x${image.height} ${rows}x${cols} ${cut}` };
+  }
+}
+
+function flatten({ start, curves }, steps = 14) {
+  const points = [start];
+  let [x0, y0] = start;
+  for (const [x1, y1, x2, y2, x, y] of curves) {
+    for (let i = 1; i <= steps; i += 1) {
+      const t = i / steps; const s = 1 - t;
+      points.push([
+        s ** 3 * x0 + 3 * s * s * t * x1 + 3 * s * t * t * x2 + t ** 3 * x,
+        s ** 3 * y0 + 3 * s * s * t * y1 + 3 * s * t * t * y2 + t ** 3 * y,
+      ]);
+    }
+    [x0, y0] = [x, y];
+  }
+  return points;
+}
+const area = (points) => points.reduce((sum, [x, y], i) => {
+  const [a, b] = points[(i + 1) % points.length];
+  return sum + (x * b - a * y) / 2;
+}, 0);
+const side = ([ax, ay], [bx, by], [cx, cy]) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+const crosses = (a, b, c, d) => side(a, b, c) * side(a, b, d) < -1e-9 && side(c, d, a) * side(c, d, b) < -1e-9;
+
+test('i pezzi insieme fanno esattamente l\'immagine', () => {
+  for (const { layout, name } of cases()) {
+    const areas = pieces(layout).map(({ row, col }) => area(flatten(pieceOutline(layout, row, col))));
+    assert.ok(areas.every((value) => value > 0), name);
+    const total = areas.reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(total - layout.rect.width * layout.rect.height) < 0.01, name);
+  }
+});
+
+test('due pezzi vicini hanno lo stesso lato, letto nei due versi', () => {
+  const layout = computeLayout({ image: IMAGES[0], rows: 3, cols: 3, cut: 'knob' });
+  const right = edge(layout, 'v', 1, 0);
+  const outline = JSON.stringify(pieceOutline(layout, 0, 1).curves.slice(-right.curves.length));
+  assert.equal(outline, JSON.stringify(reverse(right).curves));
+  assert.deepEqual(reverse(reverse(right)), right);
+});
+
+test('il contorno di un pezzo non si incrocia mai da solo', () => {
+  for (const { layout, name } of cases()) {
+    for (const { row, col } of pieces(layout)) {
+      const points = flatten(pieceOutline(layout, row, col), 8);
+      const last = points.length - 1;
+      for (let i = 0; i < last; i += 1) for (let j = i + 2; j < last; j += 1) {
+        assert.ok(!crosses(points[i], points[i + 1], points[j], points[j + 1]), `${name} pezzo ${row},${col}`);
+      }
+    }
+  }
+});
+
+test('le linee da ritagliare sono il bordo piu\' quelle interne', () => {
+  const layout = computeLayout({ image: IMAGES[0], rows: 4, cols: 3, cut: 'wave' });
+  assert.equal(cutLines(layout).length, 1 + 3 + 2);
+});
+
+test('l\'immagine sta nei margini del foglio e non si deforma', () => {
+  for (const image of IMAGES) {
+    const { page, rect } = computeLayout({ image, rows: 2, cols: 2, cut: 'knob' });
+    assert.ok(rect.x >= MARGIN - 1e-9 && rect.y >= MARGIN - 1e-9);
+    assert.ok(Math.abs(rect.width / rect.height - image.width / image.height) < 1e-9);
+    assert.equal(page.width > page.height, image.width > image.height);
+  }
+});
+
+test('ogni numero proposto ha una griglia, coi pezzi il piu\' quadrati possibile', () => {
+  for (const count of COUNTS) for (const ratio of [0.2, 0.75, 1, 1.5, 6]) {
+    const { rows, cols } = bestGrid(count, ratio);
+    assert.equal(rows * cols, count);
+    assert.ok(rows <= MAX_SIDE && cols <= MAX_SIDE);
+  }
+  assert.deepEqual(bestGrid(12, 0.75), { rows: 4, cols: 3 });
+  assert.deepEqual(bestGrid(12, 1.5), { rows: 3, cols: 4 });
+});
+
+test('avvisa per i pezzi piccoli e per le immagini sgranate', () => {
+  const big = computeLayout({ image: IMAGES[0], rows: 2, cols: 2, cut: 'knob' });
+  assert.ok(!big.small && !big.blurry);
+  assert.ok(computeLayout({ image: IMAGES[0], rows: 8, cols: 8, cut: 'knob' }).small);
+  assert.ok(computeLayout({ image: { width: 300, height: 400 }, rows: 2, cols: 2, cut: 'knob' }).blurry);
+});
+
+test('la base ha le stesse linee del foglio da ritagliare', () => {
+  const layout = computeLayout({ image: IMAGES[1], rows: 3, cols: 4, cut: 'knob' });
+  const cut = describeCutSheet(layout, 'medium').ops.filter(({ dash }) => dash).map(({ curves }) => curves);
+  const base = describeBaseSheet(layout, 'pale').ops.filter(({ type }) => type === 'path').slice(0, cut.length).map(({ curves }) => curves);
+  assert.deepEqual(base, cut);
+});

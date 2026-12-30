@@ -1,175 +1,122 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Puzzle Maker - Scuola dell'Infanzia</title>
-    <link rel="icon" type="image/png" href="logo.png">
-    <link rel="apple-touch-icon" href="logo.png">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- jsPDF per generazione PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    
-    <!-- PDF.js per leggere PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    </script>
-    
-    <!-- Custom Styles -->
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Puzzle Maker</title>
+  <meta name="description" content="Trasforma un'immagine in un puzzle A4 da stampare, ritagliare e ricomporre.">
+  <meta name="theme-color" content="#FCFBFE">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="preload" href="fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
 </head>
-<body class="min-h-screen font-['Fredoka']">
-    
-    <!-- Header -->
-    <header class="app-header">
-        <div class="app-shell">
-            <div class="brand-lockup">
-                <img src="logo.png" alt="Ilaria Chiusano" class="brand-logo">
-                <div>
-                    <p class="brand-eyebrow">Laboratorio didattico</p>
-                    <h1>Crea il tuo puzzle</h1>
-                </div>
-            </div>
-            <p class="header-note">Da immagini e PDF a schede pronte da stampare.</p>
-        </div>
+<body data-state="empty">
+  <aside class="panel">
+    <header class="brand">
+      <img src="assets/logo.webp" alt="Ilaria Chiusano" width="91" height="240">
+      <h1>Puzzle Maker</h1>
     </header>
 
-    <!-- Main Content -->
-    <main class="app-shell app-main">
-        
-        <!-- Upload Section -->
-        <section class="panel upload-panel">
-            <h2 class="section-title">
-                <i class="fas fa-upload"></i>
-                Carica la tua immagine
-            </h2>
-            
-            <div class="upload-area" id="uploadArea">
-                <i class="fas fa-cloud-upload-alt upload-icon"></i>
-                <p class="upload-title">Clicca o trascina qui la tua immagine</p>
-                <p class="upload-meta">JPG, PNG o PDF</p>
-                <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf" class="hidden">
-                <button class="btn btn-primary mt-4">
-                    <i class="fas fa-folder-open mr-2"></i>
-                    Scegli File
-                </button>
-            </div>
-        </section>
+    <input type="file" id="file" accept="image/*,application/pdf,.pdf" hidden>
 
-        <!-- Controls Section -->
-        <section class="panel" id="controlsSection" style="display: none;">
-            <h2 class="section-title">
-                <i class="fas fa-sliders-h"></i>
-                Personalizza il tuo Puzzle
-            </h2>
-            
-            <div class="controls-grid">
-                <!-- Numero di pezzi orizzontali -->
-                <div class="control-card">
-                    <label>
-                        <i class="fas fa-arrows-alt-h"></i>
-                        Pezzi Orizzontali
-                    </label>
-                    <div class="slider-container">
-                        <div class="slider-ticks" id="piecesXTicks"></div>
-                        <input type="range" id="piecesX" min="2" max="8" value="4" class="w-full">
-                    </div>
-                    <div class="text-center mt-2">
-                        <span id="piecesXValue" class="value-pill">4</span>
-                    </div>
-                </div>
-                
-                <!-- Numero di pezzi verticali -->
-                <div class="control-card">
-                    <label>
-                        <i class="fas fa-arrows-alt-v"></i>
-                        Pezzi Verticali
-                    </label>
-                    <div class="slider-container">
-                        <div class="slider-ticks" id="piecesYTicks"></div>
-                        <input type="range" id="piecesY" min="2" max="6" value="3" class="w-full">
-                    </div>
-                    <div class="text-center mt-2">
-                        <span id="piecesYValue" class="value-pill">3</span>
-                    </div>
-                </div>
-                
-                <!-- Spessore linea -->
-                <div class="control-card">
-                    <label>
-                        <i class="fas fa-pen"></i>
-                        Spessore Linea
-                    </label>
-                    <div class="slider-container">
-                        <div class="slider-ticks" id="lineWidthTicks"></div>
-                        <input type="range" id="lineWidth" min="1" max="5" value="2" class="w-full">
-                    </div>
-                    <div class="text-center mt-2">
-                        <span id="lineWidthValue" class="value-pill">2</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="actions-row">
-                <button id="generateBtn" class="btn btn-primary btn-large">
-                    <i class="fas fa-magic mr-2"></i>
-                    Genera Puzzle
-                </button>
-            </div>
-        </section>
+    <section class="start" id="start">
+      <h2>Ritaglia, mescola, ricomponi</h2>
+      <p>Un'immagine diventa un puzzle su un foglio A4, con le linee da seguire con le forbici.</p>
+      <button type="button" class="action" id="choose">Scegli un'immagine</button>
+      <button type="button" class="quiet" id="example">Prova con la balena</button>
+      <p class="note">Vanno bene foto, disegni e PDF. Puoi anche trascinarli qui o incollarli: restano sul tuo dispositivo.</p>
+    </section>
 
-        <!-- Preview Section -->
-        <section class="panel" id="previewSection" style="display: none;">
-            <h2 class="section-title">
-                <i class="fas fa-eye"></i>
-                Anteprima Puzzle
-            </h2>
-            
-            <div class="canvas-wrap">
-                <canvas id="puzzleCanvas"></canvas>
-            </div>
-            
-            <div class="actions-row">
-                <button id="downloadPdfBtn" class="btn btn-primary btn-large">
-                    <i class="fas fa-file-pdf mr-2"></i>
-                    Scarica PDF
-                </button>
-                <button id="resetBtn" class="btn btn-secondary btn-large">
-                    <i class="fas fa-redo mr-2"></i>
-                    Ricomincia
-                </button>
-            </div>
-        </section>
-        
-        <!-- Loading Indicator -->
-        <div id="loadingIndicator" class="loading-overlay" style="display: none;">
-            <div class="loading-card">
-                <div class="flex flex-col items-center">
-                    <div class="animate-spin loader-ring"></div>
-                    <p>Elaborazione in corso...</p>
-                </div>
-            </div>
+    <form class="controls" id="controls" hidden>
+      <div class="picture">
+        <p id="pictureName"></p>
+        <button type="button" class="quiet" id="change" aria-label="Cambia immagine">Cambia</button>
+      </div>
+
+      <div class="page" id="pageControl" hidden>
+        <label for="page">Pagina del PDF</label>
+        <div class="stepper" data-stepper="page">
+          <button type="button" data-step="-1" aria-label="Pagina precedente">−</button>
+          <input type="number" id="page" inputmode="numeric" min="1">
+          <button type="button" data-step="1" aria-label="Pagina successiva">+</button>
         </div>
-    </main>
+      </div>
 
-    <!-- Footer -->
-    <footer class="app-footer">
-        <div class="app-shell">
-            <img src="logo.png" alt="Ilaria Chiusano" class="footer-logo">
+      <fieldset>
+        <legend>Quanti pezzi?</legend>
+        <div class="choice counts" id="counts"></div>
+        <div class="sides">
+          <div>
+            <label for="rows">File</label>
+            <div class="stepper" data-stepper="rows">
+              <button type="button" data-step="-1" aria-label="Una fila in meno">−</button>
+              <input type="number" id="rows" inputmode="numeric" min="1" max="8">
+              <button type="button" data-step="1" aria-label="Una fila in più">+</button>
+            </div>
+          </div>
+          <div>
+            <label for="cols">Colonne</label>
+            <div class="stepper" data-stepper="cols">
+              <button type="button" data-step="-1" aria-label="Una colonna in meno">−</button>
+              <input type="number" id="cols" inputmode="numeric" min="1" max="8">
+              <button type="button" data-step="1" aria-label="Una colonna in più">+</button>
+            </div>
+          </div>
         </div>
-    </footer>
+      </fieldset>
 
-    <!-- JavaScript -->
-    <script src="js/main.js"></script>
+      <fieldset>
+        <legend>Taglio</legend>
+        <div class="choice tall">
+          <label><input type="radio" name="cut" value="straight"><span><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 10h44"/></svg>Dritto</span></label>
+          <label><input type="radio" name="cut" value="wave"><span><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 10c8-9 14-9 22 0s14 9 22 0"/></svg>A onde</span></label>
+          <label><input type="radio" name="cut" value="knob"><span><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 17h16c4 0 3-3 2-5-3-6-1-9 4-9s7 3 4 9c-1 2-2 5 2 5h16"/></svg>A incastro</span></label>
+        </div>
+        <p class="note" id="cutNote"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Linea da seguire</legend>
+        <div class="choice">
+          <label><input type="radio" name="line" value="thin"><span>Sottile</span></label>
+          <label><input type="radio" name="line" value="medium"><span>Media</span></label>
+          <label><input type="radio" name="line" value="thick"><span>Grossa</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Foglio base per incollare i pezzi</legend>
+        <div class="choice">
+          <label><input type="radio" name="base" value="none"><span>No</span></label>
+          <label><input type="radio" name="base" value="shapes"><span>Sagome</span></label>
+          <label><input type="radio" name="base" value="pale"><span>Immagine chiara</span></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="downloads" id="downloads" hidden>
+      <button type="button" class="action" id="pdf">Scarica il PDF</button>
+      <button type="button" class="quiet" id="reset">Ricomincia</button>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-bar" id="stageBar" hidden>
+      <p class="size" id="size"></p>
+      <div class="choice views" role="group" aria-label="Anteprima">
+        <label><input type="radio" name="view" value="sheet"><span>Foglio</span></label>
+        <label><input type="radio" name="view" value="pieces"><span>Pezzi</span></label>
+        <label id="baseView"><input type="radio" name="view" value="base"><span>Base</span></label>
+      </div>
+    </div>
+    <div class="table"><canvas id="table" role="img"></canvas><p class="scale-note" id="scaleNote" hidden>Un quadretto è 1 cm</p></div>
+    <p class="warning" id="warning" role="status" hidden></p>
+    <p class="drop" id="drop" hidden>Lascia qui l'immagine</p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button" hidden>Annulla</button></div>
+  <noscript>Per usare Puzzle Maker serve JavaScript attivo nel browser.</noscript>
 </body>
 </html>
