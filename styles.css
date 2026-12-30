@@ -90,6 +90,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .choice span { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.75rem; border-radius: 0.5rem; font-size: 0.9375rem; white-space: nowrap; }
 .choice input:checked + span { background: var(--plum); color: #fff; font-weight: 500; }
 .choice input:focus-visible + span { outline: 3px solid var(--plum); outline-offset: 3px; }
+.formats span { padding-inline: 0; }
 .counts span { padding-inline: 0; font-size: 1.125rem; font-weight: 600; }
 .tall span { flex-direction: column; gap: 0.125rem; min-height: 4rem; padding-inline: 0.25rem; }
 .tall svg { width: 3rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-dasharray: 5 3; }

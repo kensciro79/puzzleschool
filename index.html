@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Puzzle Maker</title>
-  <meta name="description" content="Trasforma un'immagine in un puzzle A4 da stampare, ritagliare e ricomporre.">
+  <meta name="description" content="Trasforma un'immagine in un puzzle da stampare, ritagliare e ricomporre.">
   <meta name="theme-color" content="#FCFBFE">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
@@ -23,7 +23,7 @@
 
     <section class="start" id="start">
       <h2>Ritaglia, mescola, ricomponi</h2>
-      <p>Un'immagine diventa un puzzle su un foglio A4, con le linee da seguire con le forbici.</p>
+      <p>Un'immagine diventa un puzzle da stampare, dal formato A6 all'A2, con le linee da seguire con le forbici.</p>
       <button type="button" class="action" id="choose">Scegli un'immagine</button>
       <button type="button" class="quiet" id="example">Prova con la balena</button>
       <p class="note">Vanno bene foto, disegni e PDF. Puoi anche trascinarli qui o incollarli: restano sul tuo dispositivo.</p>
@@ -43,6 +43,17 @@
           <button type="button" data-step="1" aria-label="Pagina successiva">+</button>
         </div>
       </div>
+
+      <fieldset>
+        <legend>Formato del foglio</legend>
+        <div class="choice formats">
+          <label><input type="radio" name="format" value="a6"><span>A6</span></label>
+          <label><input type="radio" name="format" value="a5"><span>A5</span></label>
+          <label><input type="radio" name="format" value="a4"><span>A4</span></label>
+          <label><input type="radio" name="format" value="a3"><span>A3</span></label>
+          <label><input type="radio" name="format" value="a2"><span>A2</span></label>
+        </div>
+      </fieldset>
 
       <fieldset>
         <legend>Quanti pezzi?</legend>

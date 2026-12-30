@@ -1,9 +1,15 @@
-// Il foglio A4: dove sta l'immagine e quanti pezzi escono. Millimetri, senza DOM.
+// Il foglio: dove sta l'immagine e quanti pezzi escono. Millimetri, senza DOM.
 
 export const MAX_SIDE = 8;
 export const COUNTS = [4, 6, 9, 12, 16, 24];
-export const MARGIN = 12; // le stampanti non arrivano al bordo, e sopra ci sta il nome
-const A4 = { short: 210, long: 297 };
+// Il margine serve perche' le stampanti non arrivano al bordo, e sopra ci sta il nome.
+export const FORMATS = {
+  a6: { short: 105, long: 148, margin: 10 },
+  a5: { short: 148, long: 210, margin: 10 },
+  a4: { short: 210, long: 297, margin: 12 },
+  a3: { short: 297, long: 420, margin: 12 },
+  a2: { short: 420, long: 594, margin: 12 },
+};
 const MIN_PIECE = 30; // sotto i 3 cm un bambino fatica con le forbici
 const MIN_DPI = 75;
 
@@ -21,17 +27,18 @@ export function bestGrid(count, ratio) {
   return best && { rows: best.rows, cols: best.cols };
 }
 
-export function computeLayout({ image, rows, cols, cut }) {
+export function computeLayout({ image, rows, cols, cut, format = 'a4' }) {
   const ratio = image.width / image.height;
   const landscape = ratio > 1;
-  const page = landscape ? { width: A4.long, height: A4.short } : { width: A4.short, height: A4.long };
-  const width = Math.min(page.width - 2 * MARGIN, (page.height - 2 * MARGIN) * ratio);
+  const { short, long, margin } = FORMATS[format];
+  const page = landscape ? { width: long, height: short } : { width: short, height: long };
+  const width = Math.min(page.width - 2 * margin, (page.height - 2 * margin) * ratio);
   const height = width / ratio;
   const rect = { x: (page.width - width) / 2, y: (page.height - height) / 2, width, height };
   const piece = { width: width / cols, height: height / rows };
   const dpi = image.width / (width / 25.4);
   return {
-    page, rect, rows, cols, cut, piece, dpi,
+    format, margin, page, rect, rows, cols, cut, piece, dpi,
     count: rows * cols,
     small: Math.min(piece.width, piece.height) < MIN_PIECE,
     blurry: dpi < MIN_DPI,

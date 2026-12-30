@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CUTS, cutLines, edge, pieceOutline, pieces, reverse } from '../src/cut.js';
-import { COUNTS, MARGIN, MAX_SIDE, bestGrid, computeLayout } from '../src/layout.js';
+import { COUNTS, FORMATS, MAX_SIDE, bestGrid, computeLayout } from '../src/layout.js';
 import { describeBaseSheet, describeCutSheet } from '../src/sheet.js';
 
 const IMAGES = [{ width: 3000, height: 4000 }, { width: 1600, height: 900 }, { width: 500, height: 500 }, { width: 4000, height: 500 }];
@@ -70,9 +70,11 @@ test('le linee da ritagliare sono il bordo piu\' quelle interne', () => {
 });
 
 test('l\'immagine sta nei margini del foglio e non si deforma', () => {
-  for (const image of IMAGES) {
-    const { page, rect } = computeLayout({ image, rows: 2, cols: 2, cut: 'knob' });
-    assert.ok(rect.x >= MARGIN - 1e-9 && rect.y >= MARGIN - 1e-9);
+  for (const image of IMAGES) for (const [format, { short, long, margin }] of Object.entries(FORMATS)) {
+    const { page, rect } = computeLayout({ image, rows: 2, cols: 2, cut: 'knob', format });
+    assert.deepEqual([page.width, page.height].sort((a, b) => a - b), [short, long]);
+    assert.ok(rect.x >= margin - 1e-9 && rect.y >= margin - 1e-9);
+    assert.ok(Math.min(rect.x, rect.y) < margin + 1e-9, 'riempie il foglio');
     assert.ok(Math.abs(rect.width / rect.height - image.width / image.height) < 1e-9);
     assert.equal(page.width > page.height, image.width > image.height);
   }

@@ -6,7 +6,7 @@ import { loadPicture } from './picture.js';
 import { download, makePdf } from './export.js';
 
 const $ = (id) => document.getElementById(id);
-const DEFAULTS = { picture: null, rows: 3, cols: 4, cut: 'knob', line: 'medium', base: 'none', view: 'sheet' };
+const DEFAULTS = { picture: null, rows: 3, cols: 4, format: 'a4', cut: 'knob', line: 'medium', base: 'none', view: 'sheet' };
 const DEFAULT_COUNT = 12;
 const CUT_NOTES = {
   straight: 'Il più facile con le forbici, per chi comincia.',
@@ -34,10 +34,10 @@ function update(patch) {
 $('counts').innerHTML = COUNTS.map((count) => `<label><input type="radio" name="count" value="${count}" aria-label="${count} pezzi"><span>${count}</span></label>`).join('');
 
 function render() {
-  const { picture, rows, cols, cut, base } = state;
+  const { picture, rows, cols, cut, base, format } = state;
   if (state.view === 'base' && base === 'none') state.view = 'sheet';
   const ready = Boolean(picture);
-  layout = ready ? computeLayout({ image: picture, rows, cols, cut }) : null;
+  layout = ready ? computeLayout({ image: picture, rows, cols, cut, format }) : null;
 
   document.body.dataset.state = ready ? 'ready' : 'empty';
   $('start').hidden = ready;
@@ -52,7 +52,7 @@ function render() {
 }
 
 function renderControls() {
-  const { picture, rows, cols, cut, line, base, view } = state;
+  const { picture, rows, cols, format, cut, line, base, view } = state;
   $('pictureName').textContent = picture.name;
   $('pictureName').title = picture.name;
   $('pageControl').hidden = picture.pages < 2;
@@ -65,7 +65,7 @@ function renderControls() {
     more.disabled = value >= (name === 'page' ? picture.pages : MAX_SIDE);
   }
   for (const input of document.querySelectorAll('input[name="count"]')) input.checked = Number(input.value) === rows * cols;
-  for (const [name, value] of Object.entries({ cut, line, base, view })) {
+  for (const [name, value] of Object.entries({ format, cut, line, base, view })) {
     document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true;
   }
   $('cutNote').textContent = CUT_NOTES[cut];
@@ -90,7 +90,7 @@ function renderWarning() {
 function tableLabel() {
   if (!layout) return 'Il disegno di una balena ritagliato in pezzi di puzzle, su un tappetino da taglio.';
   return {
-    sheet: `Il foglio A4 con le linee da ritagliare: ${layout.count} pezzi.`,
+    sheet: `Il foglio ${layout.format.toUpperCase()} con le linee da ritagliare: ${layout.count} pezzi.`,
     pieces: `I ${layout.count} pezzi già ritagliati.`,
     base: 'Il foglio base con le sagome dei pezzi.',
   }[state.view];
@@ -243,10 +243,13 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
 $('counts').addEventListener('change', (event) => {
   update(bestGrid(Number(event.target.value), state.picture.width / state.picture.height));
 });
-for (const name of ['cut', 'line', 'view']) {
+for (const name of ['format', 'cut', 'line', 'view']) {
   for (const input of document.querySelectorAll(`input[name="${name}"]`)) {
     input.addEventListener('change', () => update({ [name]: input.value }));
   }
+}
+for (const input of document.querySelectorAll('input[name="format"]')) {
+  input.addEventListener('change', hideToast); // l'avviso del PDF di prima parla di un'altra carta
 }
 for (const input of document.querySelectorAll('input[name="base"]')) {
   // Scelta la base, la si guarda subito.
@@ -273,16 +276,17 @@ $('pdf').addEventListener('click', async () => {
   buttons.forEach((button) => { button.disabled = true; });
   $('pdf').textContent = 'Preparo il PDF…';
   hideToast();
-  const { picture, line, base } = state;
+  const { picture, line, base, format } = state;
+  const paper = format.toUpperCase();
   const pages = [describeCutSheet(layout, line)];
   if (base !== 'none') pages.push(describeBaseSheet(layout, base));
   const { count } = layout;
   try {
     await new Promise((resolve) => { setTimeout(resolve, 30); }); // il tempo di mostrare il pulsante cambiato
-    download(await makePdf(picture, pages), `puzzle-${count}-pezzi.pdf`);
+    download(await makePdf(picture, pages, format), `puzzle-${count}-pezzi-${format}.pdf`);
     toast(pages.length > 1
-      ? 'PDF scaricato. Stampa le due pagine alla stessa misura, meglio al 100%.'
-      : 'PDF scaricato. È pronto da stampare su un foglio A4.');
+      ? `PDF scaricato. Stampa le due pagine su carta ${paper}, al 100%.`
+      : `PDF scaricato. Stampalo su carta ${paper}, al 100%.`);
   } catch (error) {
     console.error(error);
     toast('Il PDF non è pronto. Controlla la connessione e riprova.');

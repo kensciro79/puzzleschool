@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "copertina": "bash strumenti/copertina.sh",
     "serve": "python3 -m http.server 5189"
   }
 }

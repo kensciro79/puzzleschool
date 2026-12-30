@@ -17,13 +17,13 @@ function loadLibrary() {
   return library;
 }
 
-export async function makePdf(picture, pages) {
+export async function makePdf(picture, pages, format) {
   const JsPDF = await loadLibrary();
   const { width, height } = pages[0].page;
   const orientation = width > height ? 'landscape' : 'portrait';
-  const doc = new JsPDF({ unit: 'mm', format: 'a4', orientation });
+  const doc = new JsPDF({ unit: 'mm', format, orientation });
   for (const [index, description] of pages.entries()) {
-    if (index) doc.addPage('a4', orientation);
+    if (index) doc.addPage(format, orientation);
     paintOnPdf(doc, description, picture.full);
   }
   doc.setProperties({ title: 'Puzzle da ritagliare' });

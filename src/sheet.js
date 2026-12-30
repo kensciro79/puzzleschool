@@ -20,16 +20,20 @@ export function describeCutSheet(layout, line) {
 
 /** Il foglio su cui incollare i pezzi: stessa misura, quindi ogni pezzo copre la sua sagoma. */
 export function describeBaseSheet(layout, base) {
-  const { page, rect } = layout;
+  const { page, rect, margin } = layout;
+  const small = margin < 12;
+  const y = margin - 3.5;
+  const from = rect.x + (small ? 10 : 13);
+  const to = rect.x + Math.min(90, rect.width);
   return {
     page,
     ops: [
       ...(base === 'pale' ? [{ type: 'picture', ...rect, strength: 0.28 }] : []),
       ...cutLines(layout).map((path) => ({ type: 'path', ...path, color: '#8A80A8', width: 0.4 })),
-      { type: 'text', x: rect.x, y: 8.5, size: 11, color: '#5D5170', value: 'Nome' },
+      { type: 'text', x: rect.x, y, size: small ? 8 : 11, color: '#5D5170', value: 'Nome' },
       {
-        type: 'path', start: [rect.x + 13, 9], color: '#8A80A8', width: 0.3,
-        curves: [[rect.x + 30, 9, rect.x + 60, 9, rect.x + Math.min(90, rect.width), 9]],
+        type: 'path', start: [from, y + 0.5], color: '#8A80A8', width: 0.3,
+        curves: [[from, y + 0.5, to, y + 0.5, to, y + 0.5]],
       },
     ],
   };
